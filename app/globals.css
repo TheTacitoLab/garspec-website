@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand */
+  --color-lime: #c8f000;
+  --color-lime-deep: #b4d900; /* hover state for lime CTAs */
+  --color-navy: #1a1a2e;
+  --color-navy-soft: #24243a; /* raised surfaces on navy */
+  --color-cream: #faf9f7;
+  --color-mist: #55556b; /* muted body text on light backgrounds */
+  --color-line: #eae8e2; /* hairline borders on light backgrounds */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(26 26 46 / 0.04), 0 8px 24px rgb(26 26 46 / 0.06);
+  --shadow-card-lg: 0 2px 4px rgb(26 26 46 / 0.05), 0 20px 48px rgb(26 26 46 / 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-lime);
+  color: var(--color-navy);
+}
+
+/* Visible focus that works on both light and navy sections */
+:focus-visible {
+  outline: 2px solid var(--color-lime-deep);
+  outline-offset: 3px;
+}
+[data-theme="dark"] :focus-visible,
+.section-dark :focus-visible {
+  outline-color: var(--color-lime);
+}
