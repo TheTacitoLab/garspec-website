@@ -4,7 +4,7 @@ import ChaosToOrder from "./ChaosToOrder";
 
 export default function Problem() {
   return (
-    <section id="problem" className="bg-white">
+    <section id="problem" className="overflow-x-clip bg-white">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-32">
         <div>
           <Reveal>

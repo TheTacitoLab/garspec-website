@@ -42,10 +42,18 @@ body {
 
 /* Visible focus that works on both light and navy sections */
 :focus-visible {
-  outline: 2px solid var(--color-lime-deep);
+  outline: 2px solid var(--color-navy);
   outline-offset: 3px;
 }
-[data-theme="dark"] :focus-visible,
 .section-dark :focus-visible {
   outline-color: var(--color-lime);
+}
+
+/* Safety net: reveal-on-scroll content must never be lost for
+   reduced-motion users (see components/MotionProvider.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-guard {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

@@ -33,7 +33,7 @@ export default function HowItWorks() {
           {STEPS.map((step, i) => (
             <Reveal key={step.n} delay={0.1 + i * 0.12} className="h-full">
               <div className="flex h-full flex-col rounded-2xl border border-line bg-cream/60 p-7">
-                <span className="text-sm font-bold tracking-widest text-navy/40">{step.n}</span>
+                <span className="text-sm font-bold tracking-widest text-mist">{step.n}</span>
                 <h3 className="mt-3 text-xl font-bold text-navy">{step.title}</h3>
                 <p className="mt-3 leading-relaxed text-mist">{step.body}</p>
               </div>

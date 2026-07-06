@@ -1,30 +1,31 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 /**
  * Standard reveal-on-scroll: fade + slight rise, once.
- * With prefers-reduced-motion the content renders in place, no movement.
+ *
+ * Always renders the same motion element. Swapping to a plain div for
+ * reduced-motion users would leave the SSG-inlined `opacity: 0` on the
+ * server-rendered node forever (React does not reconcile the stale style
+ * attribute), blanking the page. MotionConfig reducedMotion="user" in
+ * MotionProvider strips the transform for reduced-motion users, and the
+ * `reveal-guard` class (see globals.css + the noscript style in layout)
+ * forces visibility when JS is unavailable or reduced motion is on.
  */
 export default function Reveal({
   children,
   delay = 0,
-  className,
+  className = "",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-
-  if (reduce) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
-      className={className}
+      className={`reveal-guard ${className}`}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}

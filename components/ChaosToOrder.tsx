@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 
 /**
@@ -111,7 +111,15 @@ export default function ChaosToOrder() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const reduce = useReducedMotion();
-  const assembled = reduce || inView;
+  // The server (and no-JS, and reduced-motion) renders the assembled page.
+  // Only after mount — for users who get animation — do the scraps jump to
+  // their scattered positions (instantly, below the fold) and then snap
+  // together when scrolled into view.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!reduce) setArmed(true);
+  }, [reduce]);
+  const assembled = !armed || inView;
 
   return (
     <div
@@ -126,7 +134,7 @@ export default function ChaosToOrder() {
           className="absolute inset-0 rounded-lg border border-line bg-white shadow-card-lg"
           initial={false}
           animate={{ opacity: assembled ? 1 : 0 }}
-          transition={{ duration: 0.5, delay: reduce ? 0 : 0.45 }}
+          transition={assembled && armed ? { duration: 0.5, delay: 0.45 } : { duration: 0 }}
         />
         {PIECES.map((piece, i) => (
           <motion.div
@@ -144,14 +152,14 @@ export default function ChaosToOrder() {
                     boxShadow: "0 10px 24px rgba(26,26,46,0.14)",
                   }
             }
-            transition={reduce ? { duration: 0 } : { ...SPRING, delay: i * 0.06 }}
+            transition={assembled && armed ? { ...SPRING, delay: i * 0.06 } : { duration: 0 }}
           >
             {/* gentle drift while still scattered */}
             <motion.div
               className="h-full w-full"
               initial={false}
               animate={
-                assembled || reduce
+                assembled
                   ? { y: 0 }
                   : {
                       y: [0, -6, 0],

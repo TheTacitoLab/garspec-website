@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 /**
  * Early-access email capture.
@@ -25,6 +25,13 @@ type Status = "idle" | "sending" | "done" | "error";
 export default function EmailForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [email, setEmail] = useState("");
+  const confirmRef = useRef<HTMLParagraphElement>(null);
+
+  // The submit button (or input) unmounts with the form on success; move
+  // keyboard focus to the confirmation so it isn't dropped on <body>.
+  useEffect(() => {
+    if (status === "done") confirmRef.current?.focus();
+  }, [status]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,46 +52,57 @@ export default function EmailForm() {
     }
   }
 
-  if (status === "done") {
-    return (
+  return (
+    <div className="mx-auto w-full max-w-md">
+      {status !== "done" && (
+        <form onSubmit={onSubmit} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="early-access-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="early-access-email"
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              placeholder="you@studio.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-14 w-full flex-1 rounded-full border border-white/15 bg-white px-6 text-base text-navy placeholder:text-mist/70"
+            />
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="h-14 shrink-0 rounded-full bg-lime px-7 text-base font-semibold text-navy transition-colors hover:bg-lime-deep disabled:opacity-70"
+            >
+              {status === "sending" ? "Adding you…" : "Get early access"}
+            </button>
+          </div>
+          {status === "error" && (
+            <p role="alert" className="text-sm text-white/80">
+              That didn&rsquo;t go through. Try again, or email hello@garspec.com.
+            </p>
+          )}
+        </form>
+      )}
+      {/* Always-mounted live region: the text is set on success so screen
+          readers reliably announce it (a freshly inserted node would not). */}
       <p
         role="status"
-        className="mx-auto max-w-md rounded-2xl border border-lime/40 bg-white/5 px-6 py-5 text-center text-lg font-medium text-white"
+        aria-live="polite"
+        tabIndex={-1}
+        ref={confirmRef}
+        className={
+          status === "done"
+            ? "rounded-2xl border border-lime/40 bg-white/5 px-6 py-5 text-center text-lg font-medium text-white"
+            : "sr-only"
+        }
       >
-        You&rsquo;re on the list. We&rsquo;ll email you when the doors open —
-        founding rate included.
+        {status === "done"
+          ? "You're on the list. We'll email you when the doors open — founding rate included."
+          : ""}
       </p>
-    );
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-md flex-col gap-3 sm:flex-row">
-      <label htmlFor="early-access-email" className="sr-only">
-        Email address
-      </label>
-      <input
-        id="early-access-email"
-        type="email"
-        name="email"
-        required
-        autoComplete="email"
-        placeholder="you@studio.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="h-14 w-full flex-1 rounded-full border border-white/15 bg-white px-6 text-base text-navy placeholder:text-mist/70"
-      />
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className="h-14 shrink-0 rounded-full bg-lime px-7 text-base font-semibold text-navy transition-colors hover:bg-lime-deep disabled:opacity-70"
-      >
-        {status === "sending" ? "Adding you…" : "Get early access"}
-      </button>
-      {status === "error" && (
-        <p role="alert" className="text-sm text-white/80 sm:absolute sm:mt-16">
-          That didn&rsquo;t go through. Try again, or email hello@garspec.com.
-        </p>
-      )}
-    </form>
+    </div>
   );
 }
